@@ -23,7 +23,7 @@ A real-time usage pill for third-party model providers inside the [ZCode desktop
 
 ### Install
 
-Requirements: macOS, Python 3 (stdlib only), Node ≥ 18 (built-in fetch/WebSocket), and the ZCode desktop app.
+Requirements: macOS or Windows, Python 3 (stdlib only), Node ≥ 18 (built-in fetch/WebSocket), and the ZCode desktop app.
 
 ```bash
 git clone https://github.com/minxuanw/zcode-usage-widget.git
@@ -50,7 +50,27 @@ node inject_widget.js        # resident: injects + refreshes + re-injects when r
 node inject_widget.js --once # inject once (debugging)
 ```
 
-The injector reuses ZCode desktop's built-in CDP debug port (`127.0.0.1:9335`) — **the app bundle is never modified**, so app auto-updates are unaffected. Wrap it in a launchd agent if you want it to survive reboots.
+The injector reuses ZCode desktop's built-in CDP debug port (`127.0.0.1:9335`) — **the app bundle is never modified**, so app auto-updates are unaffected. Wrap it in a launchd agent (macOS) if you want it to survive reboots.
+
+#### Windows
+
+Windows works out of the box: `inject_widget.js` picks `python` automatically, and the CDP injection path is identical. `python3` in the commands below becomes `python` (or `py`).
+
+```powershell
+python usage_dashboard.py --once
+python usage_dashboard.py --serve          # http://127.0.0.1:8765
+node inject_widget.js                      # resident injector
+node inject_widget.js --once               # inject once (debugging)
+```
+
+For autostart on login, create a Startup-folder shortcut to the hidden launcher (or run the PowerShell installer once):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-startup.ps1
+# or: double-click start-windows.vbs to start it manually (no console window)
+```
+
+`start-windows.vbs` runs `node inject_widget.js` hidden in the background and appends output to `usage-widget.log`; `install-startup.ps1` puts a shortcut to it in the per-user Startup folder. To stop it, kill the `node` process running `inject_widget.js`.
 
 ### Key security
 
@@ -65,7 +85,7 @@ No keys are stored anywhere in this project. At runtime the scripts read the API
 
 ### Known limitations
 
-- macOS + ZCode desktop only (depends on its CDP port 9335 and the chat UI's DOM structure)
+- macOS / Windows + ZCode desktop (depends on its CDP port 9335 and the chat UI's DOM structure)
 - Model detection reads the model picker button's text (e.g. `deepseek-flash最高`); a major ZCode redesign may require updating the anchor
 - MiniMax uses the China domain `api.minimax.cn` (`api.minimaxi.com` works identically)
 - Shows balances/percentages only — no spend analytics
@@ -99,7 +119,7 @@ No keys are stored anywhere in this project. At runtime the scripts read the API
 
 ### 安装
 
-要求：macOS、Python 3（纯标准库）、Node ≥ 18（内置 fetch/WebSocket）、ZCode 桌面端。
+要求：macOS 或 Windows、Python 3（纯标准库）、Node ≥ 18（内置 fetch/WebSocket）、ZCode 桌面端。
 
 ```bash
 git clone https://github.com/minxuanw/zcode-usage-widget.git
@@ -126,7 +146,27 @@ node inject_widget.js        # 常驻：注入 + 每 2 秒刷新 + 掉了自动�
 node inject_widget.js --once # 只注入一次（调试用）
 ```
 
-注入器借用 ZCode 桌面端自带的 CDP 调试端口（`127.0.0.1:9335`），**不修改应用包**，ZCode 自动更新不受影响。想开机常驻可以包一层 launchd。
+注入器借用 ZCode 桌面端自带的 CDP 调试端口（`127.0.0.1:9335`），**不修改应用包**，ZCode 自动更新不受影响。想开机常驻可以在 macOS 包一层 launchd。
+
+#### Windows
+
+Windows 开箱可用：`inject_widget.js` 会自动选择 `python`，CDP 注入路径完全相同。下文命令里的 `python3` 在 Windows 下是 `python`（或 `py`）。
+
+```powershell
+python usage_dashboard.py --once
+python usage_dashboard.py --serve          # http://127.0.0.1:8765
+node inject_widget.js                      # 常驻注入器
+node inject_widget.js --once               # 只注入一次（调试用）
+```
+
+开机自启：在当前用户「启动」文件夹建一个指向无窗口启动器的快捷方式（或运行一次 PowerShell 安装脚本）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install-startup.ps1
+# 或手动双击 start-windows.vbs 启动（无控制台窗口）
+```
+
+`start-windows.vbs` 在后台隐藏运行 `node inject_widget.js`，输出追加到 `usage-widget.log`；`install-startup.ps1` 把它的快捷方式放到当前用户的启动文件夹。需要停止时，杀掉运行 `inject_widget.js` 的 `node` 进程即可。
 
 ### 密钥安全
 
@@ -143,7 +183,7 @@ node inject_widget.js --once # 只注入一次（调试用）
 
 ### 已知限制
 
-- 仅适配 macOS + ZCode 桌面端（依赖其 CDP 端口 9335 与聊天界面 DOM 结构）
+- 适配 macOS / Windows + ZCode 桌面端（依赖其 CDP 端口 9335 与聊天界面 DOM 结构）
 - 模型识别靠模型选择按钮的文字（如 `deepseek-flash最高`），ZCode 大改版可能需要更新锚点
 - MiniMax 域名用的国内站 `api.minimax.cn`（`api.minimaxi.com` 同样可用）
 - 仅显示余额/百分比，不做消费统计

@@ -12,7 +12,7 @@
 
 const DASH = "http://127.0.0.1:8765";
 const CDP_LIST = "http://127.0.0.1:9335/json";
-const PY = "/usr/bin/python3";
+const PY = process.platform === "win32" ? "python" : "/usr/bin/python3";
 const PY_SCRIPT = __dirname + "/usage_dashboard.py";
 const WID = "zcode-usage-widget";
 const INTERVAL_MS = 2000; // tick cadence; data fetching adapts to visibility (see below)
@@ -142,9 +142,16 @@ function injectExpression(html) {
   return `(() => {
     const WID = ${JSON.stringify(WID)};
     const findBtn = () => {
+      // Model picker button shows a model id (e.g. "deepseek-flash最高",
+      // "meta/muse-ember-1.1:free开启"). Anchor on the id shape, not the
+      // effort suffix, which varies by UI version/language.
       const btns = [...document.querySelectorAll("button")].filter((b) => {
         const t = (b.textContent || "").trim();
-        return /最高$/.test(t) && t.length < 40;
+        if (!t || t.length >= 60) return false;
+        return (
+          /^[a-z0-9_.\\-]+\\/[a-z0-9_.\\-]+/i.test(t) ||
+          /deepseek|minimax|glm|gpt|Muse|muse|qwen|Lemon|commandcode|mimo/i.test(t)
+        );
       });
       if (!btns.length) return null;
       return btns.sort(
@@ -177,7 +184,10 @@ function injectExpression(html) {
       if (!w2) return;
       const b = findBtn();
       if (!b) { w2.style.display = "none"; return; }
-      const modelName = (b.textContent || "").trim().replace(/(最高|较高|标准|中|较低|低|关闭)$/, "").trim();
+      const modelName = (b.textContent || "").trim()
+        .replace(/(最高|较高|标准|中|较低|低|关闭|开启)$/, "")
+        .replace(/[:：][a-z0-9_.\\-]*$/, "")
+        .trim();
       const active = /deepseek/i.test(modelName) ? "deepseek"
         : /minimax/i.test(modelName) ? "minimax" : null;
       const sig = active || "hidden";
