@@ -15,8 +15,8 @@ const CDP_LIST = "http://127.0.0.1:9335/json";
 const PY = process.platform === "win32" ? "python" : "/usr/bin/python3";
 const PY_SCRIPT = __dirname + "/usage_dashboard.py";
 const WID = "zcode-usage-widget";
-const INTERVAL_MS = 2000; // tick cadence; data fetching adapts to visibility (see below)
-const FETCH_VISIBLE_MS = 2000; // pill visible (active DS/MM): fetch every 2 s
+const INTERVAL_MS = 1000; // tick cadence; data fetching adapts to visibility (see below)
+const FETCH_VISIBLE_MS = 1000; // pill visible (active DS/MM): fetch every 1 s
 const FETCH_HIDDEN_MS = 30000; // pill hidden (GLM etc.): back off to 30 s, save API calls
 const ONCE = process.argv.includes("--once");
 
@@ -145,13 +145,18 @@ function injectExpression(html) {
       // Model picker button shows a model id (e.g. "deepseek-flash最高",
       // "meta/muse-ember-1.1:free开启"). Anchor on the id shape, not the
       // effort suffix, which varies by UI version/language.
+      // Restrict to the chat composer (or a provider/model aria label) so
+      // sidebar items like the "Deepseek Harness" workspace button are ignored.
       const btns = [...document.querySelectorAll("button")].filter((b) => {
         const t = (b.textContent || "").trim();
         if (!t || t.length >= 60) return false;
-        return (
+        const looksLikeModel =
           /^[a-z0-9_.\\-]+\\/[a-z0-9_.\\-]+/i.test(t) ||
-          /deepseek|minimax|glm|gpt|Muse|muse|qwen|Lemon|commandcode|mimo/i.test(t)
-        );
+          /deepseek|minimax|glm|gpt|Muse|muse|qwen|Lemon|commandcode|mimo/i.test(t);
+        if (!looksLikeModel) return false;
+        if (b.closest('[class*="chat-composer-region"]')) return true;
+        const aria = b.getAttribute("aria-label") || "";
+        return /[a-z0-9_.\\-]+\\/[a-z0-9_.\\-]+/i.test(aria);
       });
       if (!btns.length) return null;
       return btns.sort(
@@ -169,6 +174,10 @@ function injectExpression(html) {
     if (!w) {
       w = document.createElement("div");
       w.id = WID;
+    }
+    if (w.parentElement !== row) {
+      // Re-anchor if the widget was previously inserted next to a different
+      // element (e.g. before the composer existed on startup).
       row.insertBefore(w, btn0);
     }
     w.style.cssText =
