@@ -23,7 +23,7 @@ A real-time usage pill for third-party model providers inside the [ZCode desktop
 
 ### Install
 
-Requirements: macOS or Windows, Python 3 (stdlib only), Node ≥ 18 (built-in fetch/WebSocket), and the ZCode desktop app.
+Requirements: macOS or Windows, Python 3 (stdlib only), Node ≥ 22 (built-in fetch/WebSocket), and the ZCode desktop app.
 
 ```bash
 git clone https://github.com/minxuanw/zcode-usage-widget.git
@@ -50,7 +50,16 @@ node inject_widget.js        # resident: injects + refreshes + re-injects when r
 node inject_widget.js --once # inject once (debugging)
 ```
 
-The injector reuses ZCode desktop's built-in CDP debug port (`127.0.0.1:9335`) — **the app bundle is never modified**, so app auto-updates are unaffected. Wrap it in a launchd agent (macOS) if you want it to survive reboots.
+The injector reuses ZCode desktop's built-in CDP debug port (`127.0.0.1:9335`) — **the app bundle is never modified**, so app auto-updates are unaffected.
+
+**4. Auto-start on login (macOS, launchd, optional)**
+
+```bash
+./install_launchd.sh              # install + start the LaunchAgent
+./install_launchd.sh --uninstall  # stop + remove
+```
+
+Installs `~/Library/LaunchAgents/com.minxuan.zcode-usage-widget.plist` with `RunAtLoad` + `KeepAlive` (auto-restarts if it exits) and logs to `~/Library/Logs/zcode-usage-widget.log`. One agent is enough: the injector starts `usage_dashboard.py --serve` on demand. Re-run the script if you move the project directory.
 
 #### Windows
 
@@ -119,7 +128,7 @@ No keys are stored anywhere in this project. At runtime the scripts read the API
 
 ### 安装
 
-要求：macOS 或 Windows、Python 3（纯标准库）、Node ≥ 18（内置 fetch/WebSocket）、ZCode 桌面端。
+要求：macOS 或 Windows、Python 3（纯标准库）、Node ≥ 22（内置 fetch/WebSocket）、ZCode 桌面端。
 
 ```bash
 git clone https://github.com/minxuanw/zcode-usage-widget.git
@@ -146,7 +155,16 @@ node inject_widget.js        # 常驻：注入 + 每 2 秒刷新 + 掉了自动�
 node inject_widget.js --once # 只注入一次（调试用）
 ```
 
-注入器借用 ZCode 桌面端自带的 CDP 调试端口（`127.0.0.1:9335`），**不修改应用包**，ZCode 自动更新不受影响。想开机常驻可以在 macOS 包一层 launchd。
+注入器借用 ZCode 桌面端自带的 CDP 调试端口（`127.0.0.1:9335`），**不修改应用包**，ZCode 自动更新不受影响。
+
+#### 4. 开机自启（macOS 用 launchd，可选）
+
+```bash
+./install_launchd.sh              # 安装并启动 LaunchAgent
+./install_launchd.sh --uninstall  # 停止并移除
+```
+
+会生成 `~/Library/LaunchAgents/com.minxuan.zcode-usage-widget.plist`，带 `RunAtLoad` + `KeepAlive`（退出后自动拉起），日志写到 `~/Library/Logs/zcode-usage-widget.log`。一个 agent 就够了——注入器会按需自动拉起 `usage_dashboard.py --serve`。如果移动了项目目录，重新运行一次脚本即可。
 
 #### Windows
 
