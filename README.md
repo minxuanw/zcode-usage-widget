@@ -16,7 +16,7 @@ A real-time usage pill for third-party model providers inside the [ZCode desktop
   - `MiniMax-*` models → MiniMax 5-hour window / weekly window progress bars (orange past 60%, red past 90%, with reset countdown)
   - GLM / other models → hidden automatically (the ZAI plan already has its own native usage UI)
 - **Instant model switching** — an in-page MutationObserver watches the model button; the pill follows within ~60 ms, no polling delay
-- **Adaptive refresh** — data is fetched every 2 s while the pill is visible; drops to 30 s with zero API calls while hidden
+- **Adaptive refresh** — data is fetched every 1 s while the pill is visible; drops to 30 s with zero API calls while hidden
 - **Self-healing** — re-injects itself if a React re-render removes it; re-attaches automatically after ZCode restarts
 - **Web dashboard** (optional) at `http://127.0.0.1:8765`, auto-refreshing every 30 s
 - **CLI mode** — print a one-shot usage snapshot to the terminal
@@ -121,7 +121,7 @@ No keys are stored anywhere in this project. At runtime the scripts read the API
   - `MiniMax-*` 模型 → 只显示 MiniMax 5小时窗口 / 周窗口进度条（60% 变橙、90% 变红，带重置倒计时）
   - GLM / 其他模型 → 自动隐藏（ZAI 套餐用量界面自带）
 - **切换即时生效**：页面内 MutationObserver 监听模型按钮，~60ms 跟随，不等轮询
-- **自适应刷新**：药丸可见时每 2 秒拉数据；隐藏时降回 30 秒且不发请求
+- **自适应刷新**：药丸可见时每 1 秒拉数据；隐藏时降回 30 秒且不发请求
 - **自愈能力**：被 React 重渲染挤掉自动补回；ZCode 重启后自动找回窗口
 - **网页仪表盘**（可选）：`http://127.0.0.1:8765`，每 30 秒自动刷新
 - **命令行模式**：一次性打印所有供应商用量
